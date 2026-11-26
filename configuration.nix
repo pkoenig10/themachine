@@ -65,6 +65,10 @@
       enable = true;
     };
 
+    ssh = {
+      startAgent = true;
+    };
+
     vim = {
       defaultEditor = true;
       enable = true;
