@@ -18,19 +18,14 @@
 }
 
 (auth) {
-	reverse_proxy auth:80 {
-		method GET
-		rewrite /auth?group={args[0]}&redirect={scheme}://{hostport}{uri}
-
-		@200 status 200
-		handle_response @200 {
-		}
+	@authorized header Authorization "Bearer {$TOKEN}"
+	handle @authorized {
 	}
-}
 
-(basic_auth) {
-	basic_auth {
-		{$USERNAME} {$PASSWORD}
+	handle {
+		forward_auth auth:80 {
+			uri /auth?group={args[0]}&redirect={scheme}://{hostport}{uri}
+		}
 	}
 }
 
@@ -38,7 +33,6 @@
 	tls {
 		dns
 	}
-
 	respond 404
 }
 
@@ -53,7 +47,9 @@ downloads.{$DOMAIN} {
 
 movies.{$DOMAIN} {
 	import auth admins
-	reverse_proxy radarr:7878
+	reverse_proxy radarr:7878 {
+		header_up X-Api-Key {$API_KEY_RADARR}
+	}
 }
 
 plex.{$DOMAIN} {
@@ -64,71 +60,31 @@ plex.{$DOMAIN} {
 	}
 }
 
-prowlarr.{$DOMAIN} {
-	handle /api/* {
-		reverse_proxy prowlarr:9696
-	}
-
-	respond 404
-}
-
-radarr.{$DOMAIN} {
-	handle /api/* {
-		reverse_proxy radarr:7878
-	}
-
-	respond 404
-}
-
 requests.{$DOMAIN} {
-	import auth users
-	reverse_proxy seerr:5055
+	import auth admins
+	reverse_proxy seerr:5055 {
+		header_up X-Api-Key {$API_KEY_SEERR}
+	}
 }
 
 search.{$DOMAIN} {
 	import auth admins
-	reverse_proxy prowlarr:9696
-}
-
-seerr.{$DOMAIN} {
-	handle /api/* {
-		reverse_proxy seerr:5055
+	reverse_proxy prowlarr:9696 {
+		header_up X-Api-Key {$API_KEY_PROWLARR}
 	}
-
-	respond 404
-}
-
-sonarr.{$DOMAIN} {
-	handle /api/* {
-		reverse_proxy sonarr:8989
-	}
-
-	respond 404
 }
 
 stats.{$DOMAIN} {
+	uri query -apikey
 	import auth admins
-	reverse_proxy tautulli:8181
-}
-
-tautulli.{$DOMAIN} {
-	handle /api/* {
-		reverse_proxy tautulli:8181
+	reverse_proxy tautulli:8181 {
+		header_up X-Api-Key {$API_KEY_TAUTULLI}
 	}
-
-	respond 404
-}
-
-transmission.{$DOMAIN} {
-	handle /transmission/rpc {
-		import basic_auth
-		reverse_proxy transmission:9091
-	}
-
-	respond 404
 }
 
 tv.{$DOMAIN} {
 	import auth admins
-	reverse_proxy sonarr:8989
+	reverse_proxy sonarr:8989 {
+		header_up X-Api-Key {$API_KEY_SONARR}
+	}
 }
