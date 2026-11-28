@@ -9,12 +9,6 @@
 		versions ipv6
 		check_interval 1m
 	}
-
-	log {
-		format console {
-			time_local
-		}
-	}
 }
 
 (auth) {
