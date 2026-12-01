@@ -36,7 +36,7 @@ auth.{$DOMAIN} {
 
 downloads.{$DOMAIN} {
 	import auth admins
-	reverse_proxy transmission:9091
+	reverse_proxy gluetun:9091
 }
 
 movies.{$DOMAIN} {

@@ -218,6 +218,24 @@
           ];
         };
 
+        gluetun = {
+          capabilities = {
+            NET_ADMIN = true;
+          };
+          devices = [
+            "/dev/net/tun"
+          ];
+          environmentFiles = [
+            "/etc/nixos/gluetun/.env"
+          ];
+          image = "qmcgaw/gluetun";
+          networks = [
+            "containers"
+          ];
+          pull = "always";
+          serviceName = "gluetun";
+        };
+
         plex = {
           devices = [
             "/dev/dri"
@@ -340,22 +358,16 @@
         };
 
         transmission = {
-          capabilities = {
-            NET_ADMIN = true;
-          };
-          environment = {
-            PUID = "1000";
-            PGID = "100";
-          };
-          environmentFiles = [
-            "/etc/nixos/transmission/.env"
+          dependsOn = [
+            "gluetun"
           ];
-          image = "haugene/transmission-openvpn";
+          image = "linuxserver/transmission";
           networks = [
-            "containers"
+            "container:gluetun"
           ];
           pull = "always";
           serviceName = "transmission";
+          user = "1000:100";
           volumes = [
             "/config/transmission/config:/config"
             "/data:/data"
