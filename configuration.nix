@@ -39,6 +39,9 @@
   networking = {
     hostId = "3ef6eefe";
     hostName = "themachine";
+    nftables = {
+      enable = true;
+    };
     tempAddresses = "enabled";
     useNetworkd = true;
   };
