@@ -42,8 +42,7 @@
     nftables = {
       enable = true;
     };
-    tempAddresses = "enabled";
-    useNetworkd = true;
+    useDHCP = false;
   };
 
   nix = {
@@ -106,6 +105,25 @@
   };
 
   systemd = {
+    network = {
+      enable = true;
+      networks = {
+        "99-ethernet-default" = {
+          matchConfig = {
+            Kind = "!*";
+            Type = "ether";
+          };
+          networkConfig = {
+            DHCP = "yes";
+            IPv6PrivacyExtensions = "prefer-public";
+          };
+        };
+      };
+      wait-online = {
+        anyInterface = true;
+      };
+    };
+
     services = {
       "backup" = {
         serviceConfig = {
