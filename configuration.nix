@@ -107,20 +107,46 @@
   systemd = {
     network = {
       enable = true;
+
+      netdevs = {
+        "10-bond0" = {
+          bondConfig = {
+            MIIMonitorSec = "100ms";
+            Mode = "active-backup";
+          };
+          netdevConfig = {
+            Kind = "bond";
+            MACAddress = "02:00:00:00:00:02";
+            Name = "bond0";
+          };
+        };
+      };
+
       networks = {
-        "99-ethernet-default" = {
+        "10-bond0" = {
+          matchConfig = {
+            Name = "bond0";
+          };
+          networkConfig = {
+            DHCP = "yes";
+          };
+        };
+        "10-ethernet" = {
+          linkConfig = {
+            RequiredForOnline = "no";
+          };
           matchConfig = {
             Kind = "!*";
             Type = "ether";
           };
           networkConfig = {
-            DHCP = "yes";
-            IPv6PrivacyExtensions = "prefer-public";
+            Bond = "bond0";
           };
         };
       };
+
       wait-online = {
-        anyInterface = true;
+        timeout = 10;
       };
     };
 
