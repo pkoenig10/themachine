@@ -37,6 +37,15 @@
   };
 
   networking = {
+    firewall = {
+      allowedTCPPorts = [
+        443
+        32400
+      ];
+      allowedUDPPorts = [
+        443
+      ];
+    };
     hostId = "3ef6eefe";
     hostName = "themachine";
     nftables = {
@@ -194,22 +203,6 @@
         };
         startAt = "4:0";
       };
-
-      "network-containers" = {
-        path = with pkgs; [
-          docker
-        ];
-        serviceConfig = {
-          RemainAfterExit = true;
-          Type = "oneshot";
-        };
-        script = ''
-          docker network inspect containers &> /dev/null || docker network create containers --ipv6
-        '';
-        wantedBy = [
-          "multi-user.target"
-        ];
-      };
     };
   };
 
@@ -247,7 +240,7 @@
           ];
           image = "pkoenig10/auth-oidc";
           networks = [
-            "containers"
+            "host"
           ];
           pull = "always";
           serviceName = "auth";
@@ -283,11 +276,7 @@
           ];
           image = "pkoenig10/caddy";
           networks = [
-            "containers"
-          ];
-          ports = [
-            "443:443"
-            "443:443/udp"
+            "host"
           ];
           pull = "always";
           serviceName = "caddy";
@@ -311,7 +300,10 @@
           ];
           image = "qmcgaw/gluetun";
           networks = [
-            "containers"
+            "bridge"
+          ];
+          ports = [
+            "127.0.0.1:9091:9091"
           ];
           pull = "always";
           serviceName = "gluetun";
@@ -326,10 +318,7 @@
           ];
           image = "linuxserver/plex";
           networks = [
-            "containers"
-          ];
-          ports = [
-            "32400:32400"
+            "host"
           ];
           pull = "always";
           serviceName = "plex";
@@ -343,7 +332,7 @@
         "prowlarr" = {
           image = "linuxserver/prowlarr";
           networks = [
-            "containers"
+            "host"
           ];
           pull = "always";
           serviceName = "prowlarr";
@@ -356,7 +345,7 @@
         "radarr" = {
           image = "linuxserver/radarr";
           networks = [
-            "containers"
+            "host"
           ];
           pull = "always";
           serviceName = "radarr";
@@ -370,7 +359,7 @@
         "seerr" = {
           image = "seerr/seerr";
           networks = [
-            "containers"
+            "host"
           ];
           pull = "always";
           serviceName = "seerr";
@@ -383,7 +372,7 @@
         "sonarr" = {
           image = "linuxserver/sonarr";
           networks = [
-            "containers"
+            "host"
           ];
           pull = "always";
           serviceName = "sonarr";
@@ -397,7 +386,7 @@
         "tautulli" = {
           image = "linuxserver/tautulli";
           networks = [
-            "containers"
+            "host"
           ];
           pull = "always";
           serviceName = "tautulli";
