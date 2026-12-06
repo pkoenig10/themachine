@@ -217,7 +217,7 @@
     defaultUserShell = pkgs.fish;
     mutableUsers = false;
     users = {
-      pkoenig10 = {
+      "pkoenig10" = {
         extraGroups = [
           "docker"
           "wheel"
@@ -241,7 +241,7 @@
       backend = "docker";
 
       containers = {
-        auth = {
+        "auth" = {
           environmentFiles = [
             "/etc/nixos/auth/.env"
           ];
@@ -257,7 +257,7 @@
           ];
         };
 
-        backup = {
+        "backup" = {
           autoStart = false;
           environment = {
             GOOGLE_APPLICATION_CREDENTIALS = "/credentials.json";
@@ -277,7 +277,7 @@
           ];
         };
 
-        caddy = {
+        "caddy" = {
           environmentFiles = [
             "/etc/nixos/caddy/.env"
           ];
@@ -299,7 +299,7 @@
           ];
         };
 
-        gluetun = {
+        "gluetun" = {
           capabilities = {
             NET_ADMIN = true;
           };
@@ -317,7 +317,7 @@
           serviceName = "gluetun";
         };
 
-        plex = {
+        "plex" = {
           devices = [
             "/dev/dri"
           ];
@@ -340,7 +340,7 @@
           ];
         };
 
-        prowlarr = {
+        "prowlarr" = {
           image = "linuxserver/prowlarr";
           networks = [
             "containers"
@@ -353,7 +353,7 @@
           ];
         };
 
-        radarr = {
+        "radarr" = {
           image = "linuxserver/radarr";
           networks = [
             "containers"
@@ -367,7 +367,7 @@
           ];
         };
 
-        seerr = {
+        "seerr" = {
           image = "seerr/seerr";
           networks = [
             "containers"
@@ -380,7 +380,7 @@
           ];
         };
 
-        sonarr = {
+        "sonarr" = {
           image = "linuxserver/sonarr";
           networks = [
             "containers"
@@ -394,7 +394,7 @@
           ];
         };
 
-        tautulli = {
+        "tautulli" = {
           image = "linuxserver/tautulli";
           networks = [
             "containers"
@@ -407,7 +407,7 @@
           ];
         };
 
-        telegraf = {
+        "telegraf" = {
           environment = {
             HOST_DEV = "/host/dev";
             HOST_ETC = "/host/etc";
@@ -438,7 +438,7 @@
           ];
         };
 
-        transmission = {
+        "transmission" = {
           dependsOn = [
             "gluetun"
           ];
