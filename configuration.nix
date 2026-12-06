@@ -166,6 +166,8 @@
           };
           networkConfig = {
             DHCP = "yes";
+            # TODO: Need this if we want containers network to use IPv6
+            IPv6AcceptRA = true;
           };
         };
         "10-ethernet" = {
@@ -189,22 +191,19 @@
 
     services = {
       "backup" = {
-        serviceConfig = {
-          Type = "oneshot";
-        };
         startAt = "4:0";
       };
 
       "network-containers" = {
         path = with pkgs; [
-          docker
+          podman
         ];
         serviceConfig = {
           RemainAfterExit = true;
           Type = "oneshot";
         };
         script = ''
-          docker network inspect containers &> /dev/null || docker network create containers --ipv6
+          podman network exists containers || podman network create containers --ipv6
         '';
         wantedBy = [
           "multi-user.target"
@@ -219,7 +218,6 @@
     users = {
       "pkoenig10" = {
         extraGroups = [
-          "docker"
           "wheel"
         ];
         hashedPasswordFile = "/etc/nixos/password";
@@ -234,18 +232,26 @@
         uid = 1000;
       };
     };
+    # TODO: reset groups
+    groups = {
+      "podman" = {
+        gid = 101;
+      };
+    };
   };
 
   virtualisation = {
     oci-containers = {
-      backend = "docker";
-
       containers = {
         "auth" = {
           environmentFiles = [
             "/etc/nixos/auth/.env"
           ];
-          image = "pkoenig10/auth-oidc";
+          # TODO: Fix this
+          extraOptions = [
+            "--sysctl=net.ipv4.ip_unprivileged_port_start=80"
+          ];
+          image = "ghcr.io/pkoenig10/auth-oidc";
           networks = [
             "containers"
           ];
@@ -265,7 +271,7 @@
           environmentFiles = [
             "/etc/nixos/backup/.env"
           ];
-          image = "pkoenig10/backup-google";
+          image = "ghcr.io/pkoenig10/backup-google";
           pull = "always";
           serviceName = "backup";
           user = "1000:100";
@@ -281,7 +287,7 @@
           environmentFiles = [
             "/etc/nixos/caddy/.env"
           ];
-          image = "pkoenig10/caddy";
+          image = "ghcr.io/pkoenig10/caddy";
           networks = [
             "containers"
           ];
@@ -309,7 +315,7 @@
           environmentFiles = [
             "/etc/nixos/gluetun/.env"
           ];
-          image = "qmcgaw/gluetun";
+          image = "ghcr.io/qdm12/gluetun";
           networks = [
             "containers"
           ];
@@ -324,7 +330,7 @@
           extraOptions = [
             "--tmpfs=/transcode"
           ];
-          image = "linuxserver/plex";
+          image = "lscr.io/linuxserver/plex";
           networks = [
             "containers"
           ];
@@ -341,7 +347,7 @@
         };
 
         "prowlarr" = {
-          image = "linuxserver/prowlarr";
+          image = "lscr.io/linuxserver/prowlarr";
           networks = [
             "containers"
           ];
@@ -354,7 +360,7 @@
         };
 
         "radarr" = {
-          image = "linuxserver/radarr";
+          image = "lscr.io/linuxserver/radarr";
           networks = [
             "containers"
           ];
@@ -368,7 +374,7 @@
         };
 
         "seerr" = {
-          image = "seerr/seerr";
+          image = "ghcr.io/seerr-team/seerr";
           networks = [
             "containers"
           ];
@@ -381,7 +387,7 @@
         };
 
         "sonarr" = {
-          image = "linuxserver/sonarr";
+          image = "lscr.io/linuxserver/sonarr";
           networks = [
             "containers"
           ];
@@ -395,7 +401,7 @@
         };
 
         "tautulli" = {
-          image = "linuxserver/tautulli";
+          image = "lscr.io/linuxserver/tautulli";
           networks = [
             "containers"
           ];
@@ -422,9 +428,9 @@
             "/etc/nixos/telegraf/.env"
           ];
           extraOptions = [
-            "--group-add=131"
+            "--group-add=101"
           ];
-          image = "telegraf";
+          image = "public.ecr.aws/docker/library/telegraf";
           networks = [
             "host"
           ];
@@ -434,7 +440,7 @@
           volumes = [
             "/:/host:ro"
             "/etc/nixos/telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro"
-            "/var/run/docker.sock:/var/run/docker.sock"
+            "/run/podman/podman.sock:/run/podman/podman.sock"
           ];
         };
 
@@ -442,7 +448,7 @@
           dependsOn = [
             "gluetun"
           ];
-          image = "linuxserver/transmission";
+          image = "lscr.io/linuxserver/transmission";
           networks = [
             "container:gluetun"
           ];
@@ -457,20 +463,13 @@
       };
     };
 
-    docker = {
+    podman = {
       autoPrune = {
-        allVolumes = {
-          enable = true;
-        };
         enable = true;
         flags = [
           "--all"
+          "--volumes"
         ];
-      };
-      daemon = {
-        settings = {
-          userland-proxy = false;
-        };
       };
       enable = true;
     };
