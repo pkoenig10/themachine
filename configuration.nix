@@ -95,6 +95,43 @@
       };
     };
 
+    sanoid = {
+      datasets = {
+        "pool/data" = { };
+      };
+      enable = true;
+      templates = {
+        "default" = {
+          autoprune = true;
+          autosnap = true;
+
+          hourly = 48;
+          daily = 90;
+          weekly = 0;
+          monthly = 6;
+          yearly = 0;
+
+          hourly_min = 0;
+
+          daily_hour = 0;
+          daily_min = 0;
+
+          weekly_wday = 0;
+          weekly_hour = 0;
+          weekly_min = 0;
+
+          monthly_mday = 1;
+          monthly_hour = 0;
+          monthly_min = 0;
+
+          yearly_mon = 1;
+          yearly_mday = 1;
+          yearly_hour = 0;
+          yearly_min = 0;
+        };
+      };
+    };
+
     tzupdate = {
       enable = true;
     };
