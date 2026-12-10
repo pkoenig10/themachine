@@ -45,6 +45,7 @@
       allowedUDPPorts = [
         443
       ];
+      checkReversePath = "loose";
     };
     hostId = "3ef6eefe";
     hostName = "themachine";
@@ -166,6 +167,26 @@
             Name = "bond0";
           };
         };
+
+        "30-wg0" = {
+          netdevConfig = {
+            Kind = "wireguard";
+            Name = "wg0";
+          };
+          wireguardConfig = {
+            PrivateKey = "@network.wireguard.private.wg0";
+            RouteTable = 51820;
+          };
+          wireguardPeers = [
+            {
+              AllowedIPs = [
+                "0.0.0.0/0"
+              ];
+              Endpoint = "@network.wireguard.endpoint.wg0";
+              PublicKey = "@network.wireguard.public.wg0";
+            }
+          ];
+        };
       };
 
       networks = {
@@ -177,7 +198,8 @@
             DHCP = "yes";
           };
         };
-        "10-ethernet" = {
+
+        "20-ethernet" = {
           linkConfig = {
             RequiredForOnline = "no";
           };
@@ -188,6 +210,22 @@
           networkConfig = {
             Bond = "bond0";
           };
+        };
+
+        "30-wg0" = {
+          address = [ "10.5.0.2/32" ];
+          linkConfig = {
+            RequiredForOnline = "no";
+          };
+          matchConfig = {
+            Name = "wg0";
+          };
+          routingPolicyRules = [
+            {
+              From = "10.5.0.2/32";
+              Table = 51820;
+            }
+          ];
         };
       };
 
@@ -286,27 +324,6 @@
             "/config/caddy/data:/data"
             "/etc/nixos/caddy/Caddyfile:/etc/caddy/Caddyfile:ro"
           ];
-        };
-
-        "gluetun" = {
-          capabilities = {
-            NET_ADMIN = true;
-          };
-          devices = [
-            "/dev/net/tun"
-          ];
-          environmentFiles = [
-            "/etc/nixos/gluetun/.env"
-          ];
-          image = "qmcgaw/gluetun";
-          networks = [
-            "bridge"
-          ];
-          ports = [
-            "127.0.0.1:9091:9091"
-          ];
-          pull = "always";
-          serviceName = "gluetun";
         };
 
         "plex" = {
@@ -428,12 +445,9 @@
         };
 
         "transmission" = {
-          dependsOn = [
-            "gluetun"
-          ];
           image = "linuxserver/transmission";
           networks = [
-            "container:gluetun"
+            "host"
           ];
           pull = "always";
           serviceName = "transmission";
@@ -443,6 +457,10 @@
             "/data:/data"
           ];
         };
+
+        # TODO: I probably some ExecStartPre
+        #       systemd.services.podman-transmission.serviceConfig.ExecStartPre =
+        # "${pkgs.systemd}/lib/systemd/systemd-networkd-wait-online -i wg0:routable --timeout=30";
       };
     };
 
