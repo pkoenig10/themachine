@@ -14,6 +14,7 @@
 (auth) {
 	@authorized header Authorization "Bearer {$TOKEN}"
 	handle @authorized {
+		request_header -Authorization
 	}
 
 	handle {
@@ -69,7 +70,6 @@ search.{$DOMAIN} {
 }
 
 stats.{$DOMAIN} {
-	uri query -apikey
 	import auth admins
 	reverse_proxy tautulli:8181 {
 		header_up X-Api-Key {$API_KEY_TAUTULLI}
