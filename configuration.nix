@@ -37,6 +37,15 @@
   };
 
   networking = {
+    firewall = {
+      allowedTCPPorts = [
+        443
+        32400
+      ];
+      allowedUDPPorts = [
+        443
+      ];
+    };
     hostId = "3ef6eefe";
     hostName = "themachine";
     nftables = {
@@ -157,6 +166,26 @@
             Name = "bond0";
           };
         };
+
+        "30-wg0" = {
+          netdevConfig = {
+            Kind = "wireguard";
+            Name = "wg0";
+          };
+          wireguardConfig = {
+            PrivateKey = "@network.wireguard.private.wg0";
+            RouteTable = 51820;
+          };
+          wireguardPeers = [
+            {
+              AllowedIPs = [
+                "0.0.0.0/0"
+              ];
+              Endpoint = "@network.wireguard.endpoint.wg0";
+              PublicKey = "@network.wireguard.public.wg0";
+            }
+          ];
+        };
       };
 
       networks = {
@@ -168,7 +197,8 @@
             DHCP = "yes";
           };
         };
-        "10-ethernet" = {
+
+        "20-ethernet" = {
           linkConfig = {
             RequiredForOnline = "no";
           };
@@ -179,6 +209,22 @@
           networkConfig = {
             Bond = "bond0";
           };
+        };
+
+        "30-wg0" = {
+          address = [ "10.5.0.2/32" ];
+          linkConfig = {
+            RequiredForOnline = "no";
+          };
+          matchConfig = {
+            Name = "wg0";
+          };
+          routingPolicyRules = [
+            {
+              From = "10.5.0.2/32";
+              Table = 51820;
+            }
+          ];
         };
       };
 
@@ -193,22 +239,6 @@
           Type = "oneshot";
         };
         startAt = "4:0";
-      };
-
-      "network-containers" = {
-        path = with pkgs; [
-          docker
-        ];
-        serviceConfig = {
-          RemainAfterExit = true;
-          Type = "oneshot";
-        };
-        script = ''
-          docker network inspect containers &> /dev/null || docker network create containers --ipv6
-        '';
-        wantedBy = [
-          "multi-user.target"
-        ];
       };
     };
   };
@@ -247,7 +277,7 @@
           ];
           image = "pkoenig10/auth-oidc";
           networks = [
-            "containers"
+            "host"
           ];
           pull = "always";
           serviceName = "auth";
@@ -283,11 +313,7 @@
           ];
           image = "pkoenig10/caddy";
           networks = [
-            "containers"
-          ];
-          ports = [
-            "443:443"
-            "443:443/udp"
+            "host"
           ];
           pull = "always";
           serviceName = "caddy";
@@ -299,24 +325,6 @@
           ];
         };
 
-        "gluetun" = {
-          capabilities = {
-            NET_ADMIN = true;
-          };
-          devices = [
-            "/dev/net/tun"
-          ];
-          environmentFiles = [
-            "/etc/nixos/gluetun/.env"
-          ];
-          image = "qmcgaw/gluetun";
-          networks = [
-            "containers"
-          ];
-          pull = "always";
-          serviceName = "gluetun";
-        };
-
         "plex" = {
           devices = [
             "/dev/dri"
@@ -326,10 +334,7 @@
           ];
           image = "linuxserver/plex";
           networks = [
-            "containers"
-          ];
-          ports = [
-            "32400:32400"
+            "host"
           ];
           pull = "always";
           serviceName = "plex";
@@ -343,7 +348,7 @@
         "prowlarr" = {
           image = "linuxserver/prowlarr";
           networks = [
-            "containers"
+            "host"
           ];
           pull = "always";
           serviceName = "prowlarr";
@@ -356,7 +361,7 @@
         "radarr" = {
           image = "linuxserver/radarr";
           networks = [
-            "containers"
+            "host"
           ];
           pull = "always";
           serviceName = "radarr";
@@ -370,7 +375,7 @@
         "seerr" = {
           image = "seerr/seerr";
           networks = [
-            "containers"
+            "host"
           ];
           pull = "always";
           serviceName = "seerr";
@@ -383,7 +388,7 @@
         "sonarr" = {
           image = "linuxserver/sonarr";
           networks = [
-            "containers"
+            "host"
           ];
           pull = "always";
           serviceName = "sonarr";
@@ -397,7 +402,7 @@
         "tautulli" = {
           image = "linuxserver/tautulli";
           networks = [
-            "containers"
+            "host"
           ];
           pull = "always";
           serviceName = "tautulli";
@@ -439,12 +444,9 @@
         };
 
         "transmission" = {
-          dependsOn = [
-            "gluetun"
-          ];
           image = "linuxserver/transmission";
           networks = [
-            "container:gluetun"
+            "host"
           ];
           pull = "always";
           serviceName = "transmission";
@@ -469,7 +471,7 @@
       };
       daemon = {
         settings = {
-          userland-proxy = false;
+          bridge = "none";
         };
       };
       enable = true;

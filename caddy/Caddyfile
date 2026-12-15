@@ -18,7 +18,7 @@
 	}
 
 	handle {
-		forward_auth auth:80 {
+		forward_auth 127.0.0.1:4180 {
 			uri /auth?group={args[0]}&redirect={scheme}://{hostport}{uri}
 		}
 	}
@@ -32,23 +32,23 @@
 }
 
 auth.{$DOMAIN} {
-	reverse_proxy auth:80
+	reverse_proxy 127.0.0.1:4180
 }
 
 downloads.{$DOMAIN} {
 	import auth admins
-	reverse_proxy gluetun:9091
+	reverse_proxy 127.0.0.1:9091
 }
 
 movies.{$DOMAIN} {
 	import auth admins
-	reverse_proxy radarr:7878 {
+	reverse_proxy 127.0.0.1:7878 {
 		header_up X-Api-Key {$API_KEY_RADARR}
 	}
 }
 
 plex.{$DOMAIN} {
-	reverse_proxy plex:32400 {
+	reverse_proxy 127.0.0.1:32400 {
 		transport http {
 			tls_insecure_skip_verify
 		}
@@ -57,28 +57,28 @@ plex.{$DOMAIN} {
 
 requests.{$DOMAIN} {
 	import auth admins
-	reverse_proxy seerr:5055 {
+	reverse_proxy 127.0.0.1:5055 {
 		header_up X-Api-Key {$API_KEY_SEERR}
 	}
 }
 
 search.{$DOMAIN} {
 	import auth admins
-	reverse_proxy prowlarr:9696 {
+	reverse_proxy 127.0.0.1:9696 {
 		header_up X-Api-Key {$API_KEY_PROWLARR}
 	}
 }
 
 stats.{$DOMAIN} {
 	import auth admins
-	reverse_proxy tautulli:8181 {
+	reverse_proxy 127.0.0.1:8181 {
 		header_up X-Api-Key {$API_KEY_TAUTULLI}
 	}
 }
 
 tv.{$DOMAIN} {
 	import auth admins
-	reverse_proxy sonarr:8989 {
+	reverse_proxy 127.0.0.1:8989 {
 		header_up X-Api-Key {$API_KEY_SONARR}
 	}
 }
