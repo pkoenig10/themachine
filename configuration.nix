@@ -408,6 +408,9 @@
         };
 
         "telegraf" = {
+          capabilities = {
+            NET_RAW = true;
+          };
           environment = {
             HOST_DEV = "/host/dev";
             HOST_ETC = "/host/etc";
@@ -427,10 +430,10 @@
           image = "public.ecr.aws/docker/library/telegraf";
           pull = "newer";
           serviceName = "telegraf";
-          user = "1000:100";
           volumes = [
             "/:/host:ro"
             "/etc/nixos/telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro"
+            "/run/dbus/system_bus_socket:/run/dbus/system_bus_socket"
             "/run/podman/podman.sock:/run/podman/podman.sock"
           ];
         };
