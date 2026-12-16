@@ -243,9 +243,6 @@
 
     services = {
       "backup" = {
-        serviceConfig = {
-          Type = "oneshot";
-        };
         startAt = "4:0";
       };
     };
@@ -257,7 +254,6 @@
     users = {
       "pkoenig10" = {
         extraGroups = [
-          "docker"
           "wheel"
         ];
         hashedPasswordFile = "/etc/nixos/password";
@@ -272,22 +268,34 @@
         uid = 1000;
       };
     };
+    groups = {
+      "podman" = {
+        gid = 101;
+      };
+    };
   };
 
   virtualisation = {
+    containers = {
+      containersConf = {
+        settings = {
+          containers = {
+            netns = "host";
+          };
+        };
+      };
+    };
+
     oci-containers = {
-      backend = "docker";
+      backend = "podman";
 
       containers = {
         "auth" = {
           environmentFiles = [
             "/etc/nixos/auth/.env"
           ];
-          image = "pkoenig10/auth-oidc";
-          networks = [
-            "host"
-          ];
-          pull = "always";
+          image = "ghcr.io/pkoenig10/auth-oidc";
+          pull = "newer";
           serviceName = "auth";
           user = "1000:100";
           volumes = [
@@ -303,8 +311,8 @@
           environmentFiles = [
             "/etc/nixos/backup/.env"
           ];
-          image = "pkoenig10/backup-google";
-          pull = "always";
+          image = "ghcr.io/pkoenig10/backup-google";
+          pull = "newer";
           serviceName = "backup";
           user = "1000:100";
           volumes = [
@@ -319,11 +327,8 @@
           environmentFiles = [
             "/etc/nixos/caddy/.env"
           ];
-          image = "pkoenig10/caddy";
-          networks = [
-            "host"
-          ];
-          pull = "always";
+          image = "ghcr.io/pkoenig10/caddy";
+          pull = "newer";
           serviceName = "caddy";
           user = "1000:100";
           volumes = [
@@ -340,11 +345,8 @@
           extraOptions = [
             "--tmpfs=/transcode"
           ];
-          image = "linuxserver/plex";
-          networks = [
-            "host"
-          ];
-          pull = "always";
+          image = "lscr.io/linuxserver/plex";
+          pull = "newer";
           serviceName = "plex";
           user = "1000:100";
           volumes = [
@@ -354,11 +356,8 @@
         };
 
         "prowlarr" = {
-          image = "linuxserver/prowlarr";
-          networks = [
-            "host"
-          ];
-          pull = "always";
+          image = "lscr.io/linuxserver/prowlarr";
+          pull = "newer";
           serviceName = "prowlarr";
           user = "1000:100";
           volumes = [
@@ -367,11 +366,8 @@
         };
 
         "radarr" = {
-          image = "linuxserver/radarr";
-          networks = [
-            "host"
-          ];
-          pull = "always";
+          image = "lscr.io/linuxserver/radarr";
+          pull = "newer";
           serviceName = "radarr";
           user = "1000:100";
           volumes = [
@@ -381,11 +377,8 @@
         };
 
         "seerr" = {
-          image = "seerr/seerr";
-          networks = [
-            "host"
-          ];
-          pull = "always";
+          image = "ghcr.io/seerr-team/seerr";
+          pull = "newer";
           serviceName = "seerr";
           user = "1000:100";
           volumes = [
@@ -394,11 +387,8 @@
         };
 
         "sonarr" = {
-          image = "linuxserver/sonarr";
-          networks = [
-            "host"
-          ];
-          pull = "always";
+          image = "lscr.io/linuxserver/sonarr";
+          pull = "newer";
           serviceName = "sonarr";
           user = "1000:100";
           volumes = [
@@ -408,11 +398,8 @@
         };
 
         "tautulli" = {
-          image = "linuxserver/tautulli";
-          networks = [
-            "host"
-          ];
-          pull = "always";
+          image = "lscr.io/linuxserver/tautulli";
+          pull = "newer";
           serviceName = "tautulli";
           user = "1000:100";
           volumes = [
@@ -435,28 +422,22 @@
             "/etc/nixos/telegraf/.env"
           ];
           extraOptions = [
-            "--group-add=131"
+            "--group-add=101"
           ];
-          image = "telegraf";
-          networks = [
-            "host"
-          ];
-          pull = "always";
+          image = "public.ecr.aws/docker/library/telegraf";
+          pull = "newer";
           serviceName = "telegraf";
           user = "1000:100";
           volumes = [
             "/:/host:ro"
             "/etc/nixos/telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro"
-            "/var/run/docker.sock:/var/run/docker.sock"
+            "/run/podman/podman.sock:/run/podman/podman.sock"
           ];
         };
 
         "transmission" = {
-          image = "linuxserver/transmission";
-          networks = [
-            "host"
-          ];
-          pull = "always";
+          image = "lscr.io/linuxserver/transmission";
+          pull = "newer";
           serviceName = "transmission";
           user = "1000:100";
           volumes = [
@@ -467,20 +448,13 @@
       };
     };
 
-    docker = {
+    podman = {
       autoPrune = {
-        allVolumes = {
-          enable = true;
-        };
         enable = true;
         flags = [
           "--all"
+          "--volumes"
         ];
-      };
-      daemon = {
-        settings = {
-          bridge = "none";
-        };
       };
       enable = true;
     };
